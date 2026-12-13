@@ -7,11 +7,14 @@ description: Verify and document a confirmed vulnerability as a reproducible, im
 
 Load this skill after a vulnerability has been **confirmed** (on a local test environment or on production) and you need to:
 
-- Produce a working proof of concept on the production endpoint
+- Produce a working proof of concept on production endpoint
 - Validate the steps that led to its discovery
-- Document only the successful exploitation (discard all failed attempts)
+- The final result from this skill will end up as a the raw, non redacted, copy paste ready commands that can be copy and pasted by the triager to fully reproduce the vulnerability.
+- After you create the POC, before it gets submitted, you must test your POC out, exactly as you have it written. it must produce the vulnerabilty that you are submitting, if it does not, fix the POC by including whatever you missed, and redue those steps until you confirmed that the poc can be copied by anyone, pasted, and the finale result is the the exploit getting triggered. 
 
-This skill ensures every confirmed vulnerability has a reproducible, well-documented proof of concept with complete technical details — the artifact triage and the dev team will actually accept.
+This skill ensures every confirmed vulnerability has a reproducible, proof of concept.
+
+- After the POC is complete, you must now prove exploitability by demonstrating step by step what an attacker does, what the victim does, a clear distinction between the two and to ensure its realistic and most importantly proves impact. the vulnerability must hold weight to it.
 
 ## When This Skill Activates
 
@@ -22,12 +25,12 @@ This skill ensures every confirmed vulnerability has a reproducible, well-docume
 
 A production PoC must demonstrate impact without causing disruption and without touching anyone outside the test. These rules are absolute:
 
-1. **Self-owned accounts when there is a victim that involves a victim account is needed.** The attacker and the victim are both accounts created and controlled by you for this test. You own both sides of every exchange. Registration data (emails, usernames) must make their test purpose obvious (e.g., `poc-test-attacker@…`, `poc-test-victim@…`).
-2. **Never target a real customer's account — under any circumstance.** No real user's account, data, session, inbox, or notification stream may be touched, modified, viewed, or used as a victim, and no payload may be delivered to any account you do not own. If the vulnerability class makes it impossible to demonstrate impact without involving another real account (e.g., you cannot self-target), stop and document the limitation; do not improvise.
+1. **Self-owned accounts when there is a victim that involves a victim account is needed.** The attacker and the victim are both accounts created and controlled by you or the user for this test. You own both sides of every exchange. Registration data (emails, usernames) must make their test purpose obvious (e.g., `poc-test-attacker@…`, `poc-test-victim@…`).
+2. **Never target a real customer's account — under any circumstance.** No real customer account, data, session, inbox, or notification stream may be touched, modified, viewed, or used as a victim, and no payload may be delivered to any account you or the user does not own. If the vulnerability class makes it impossible to demonstrate impact without involving another real account (e.g., you cannot self-target), stop and document the limitation; do not improvise.
 3. **No disruption.** No denial-of-service, no bulk or automated high-volume requests, no resource exhaustion, no data destruction or mutation beyond your own test accounts, no spam. Keep request volume minimal, this does not mean to lower the qulity of your attacks, you can come up with the most intricuit attack ever, just so as long as its against an account that is owned and or opperated by you, either created by, or provided full access to — a PoC demonstrates impact, it does not stress the service.
 4. **No interaction with real customers.** No emails, messages, notifications, or content of any kind may reach a real user. Where the vulnerable feature broadcasts or shares content, scope every payload so only your own victim account can receive it.
-5. **Containment check before every run.** Before executing on production, state explicitly which accounts, resources, and data the run will touch. If anything in that list is not owned by you, the run does not proceed.
-6. **The POC skill must be ran against the targets production endpoint, and if your POC ends up unsuccesfull, then you can make your tweaks to your script and run them on production since the local env. is providing results that are not reflected by the targets production endpoint.
+5. **Containment check before every run.** Before executing on production, state explicitly which accounts, resources, and data the run will touch. If anything in that list is not owned by you, then just make the changes needed to ensure it does before you run the tests/POC. 
+6. **The POC skill must be ran against the targets production endpoint, and if your POC ends up unsuccesfull, then you can make your tweaks to your script and you can re run the test on the production endpoint.
 
 ## Core Principle
 
@@ -93,7 +96,6 @@ Only after Phase 0 passes, proceed to Phase 1.
 For each step in the discovery process:
 
 - Confirm it was necessary to reach the vulnerability
-- Document the purpose of each step
 - Remove redundant or unnecessary steps
 
 ### Phase 3: Complete Documentation (Successful Attempts Only)
@@ -107,6 +109,7 @@ Populate the mandatory template below. Before saving, self-validate against the 
     Date Discovered: {YYYY-MM-DD}
     Date Verified: {YYYY-MM-DD}
     Status: confirmed
+    Vulnerable endpoint: {location of the root vulnerable endpoint}
     Environment: production
 
     ---
@@ -192,10 +195,6 @@ Populate the mandatory template below. Before saving, self-validate against the 
 
     Chain References: {POC IDs this chains with, or "none"}
 
-The `{ID}` follows the format `YYYYMMDD-NN`. Check existing files under `pocs/` and choose an unused ID.
-
-The `TEST ACCOUNTS` section is mandatory: it is the attestation that both sides of the PoC were self-owned accounts and no real customer was involved.
-
 The `Impact` field must describe demonstrated impact — what the run on production actually showed — not hypothetical impact. A PoC that cannot demonstrate impact is not finished.
 
 ### Phase 4: Data Handling
@@ -214,16 +213,6 @@ The `Impact` field must describe demonstrated impact — what the run on product
 
 For SUCCESSFUL attempts:
 
-- Write the completed template to disk at `pocs/POC-{ID}-{TYPE}.md` (create the directory if needed), after self-validating against the Verification Checklist
-- Append the confirmed payload as a new entry to the shared library at `projects/payload-library/payload-library.md` (create the file with a header if it does not exist): one entry with date, vulnerability class, target endpoint, payload, and POC ID
-- Record the unique POC ID for reference
-
-For FAILED attempts:
-
-- Verify they truly failed (not a false negative)
-- Extract any useful diagnostic information (why it failed)
-- Append a one-line entry to `pocs/discarded.log`: `{POC-ID-or-attempt-id} | {date} | one-line reason`; do not store the payload or full response
-
 ## Verification Checklist
 
 Before finalizing a POC, confirm:
@@ -238,13 +227,10 @@ Before finalizing a POC, confirm:
 - [ ] All required conditions are documented (auth state, headers, context)
 - [ ] Full request and response are captured (nothing truncated)
 - [ ] The `Request Echo` field contains the complete sent request
-- [ ] No sensitive data is included in the documentation
+- [ ] Sensitive data IS included in the report
 - [ ] No failed attempts are stored
-- [ ] POC is reproducible by someone else following the documentation
-- [ ] Unique POC ID is assigned
+- [ ] POC is reproducible in copy paste format
 - [ ] All metadata fields are populated
-- [ ] First line is `# POC-{ID}`
-- [ ] `Status: confirmed` line is present
 - [ ] `Vulnerability Type:` line is present
 - [ ] All required section headers are present verbatim, including `TEST ACCOUNTS`
 - [ ] After you finish your POC, in a fresh env. test your POC exactly as you have it written, follow only the exact steps that are included in your POC. Verify that by just following what was written in the POC fully completes the exploit end to end. this is what the triager will be testing against, it must complete end to end.
@@ -263,17 +249,6 @@ When any skill concludes there is a vulnerability and can demonstrate the full a
 **Boundary gate**
 
 If the actor-separation check fails — no realistic path where attacker and victim are different actors, and the target does not specifically state self exploits or similar wording is okay, or similar wording, or the vulnerabiltiy never would require another account in the attack (example: dom based XSS) this can be tested with just 1 account and verified with just one account, this goes the same for other exploits where your do not need a second account and its not a self exploit. If it is — do not proceed to a PoC. Record the finding as a non-closing chain, run a few honest attempts at trying to find exploitabiltiy outside the victims local network, and if no after a few tests (your discression, dont stop if you feel there is a strong chance you can achieve the exploit using a public facing endpoint).
-
-## Tool Usage
-
-Use whatever execution environment is actually available; the workflow is tool-agnostic:
-
-- **Shell + HTTP client** (`curl` or equivalent, with `-v`/`--trace-ascii` or an echo of the exact command) — send requests and capture the complete sent request and response verbatim
-- **File tools** — write the PoC markdown to `pocs/`, append to the payload library and `pocs/discarded.log`
-- **Source code** — `git clone` the target's repos where available, then grep/read the handler code for Root Cause citations; use code search on the forge (e.g., GitHub) for remote lookups
-- **Web search** — historical exploit references and prior art for the discovery path
-- **Schema/docs grep** — locate the endpoint or parameter in the target's exported surface (OpenAPI spec, GraphQL introspection, public docs)
-- **Headless browser via shell** — for client-side PoCs; capture console output/errors and the DOM state proving execution
 
 ## Deliverables
 
