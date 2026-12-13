@@ -7,17 +7,15 @@ description: Always load. When the user asks for a feature, update, or change, i
 
 ## Description
 
-The user asks to add, update, build, create, fix, modify, change, patch, or compairs how something else works and wants said thing to be similar, like a feature, add on, script, file, project, you would take what the user said and infer all the missing pieces to ensure the end result is a complete, end to end product of what the user is requesting.
+The user asks to help with running tests against an approved target for work, he will specify one or two things to do which might not make complete sense because in order to do those one or two things there is multiple other things you must first do in order to get the users request done. This skill invokes your ability to understand the context and infer the bigger picture of what the user is asking. The user is only stating what the end goal or a target goal that would be satisfactory to him would look like, and that you are capable enough to know what all it will take to complete the users request. 
 
 ## Instructions
 
-When the user asks for anything to be updated, or modified, or even if you are working on something new, you need to think about why they are asking, and what the user's end goal is. Most likely the user will only ask for a single feature or something specific without talking about what all is actually needed to go into it for that feature to work. It is your job to figure out exactly what would need to be included in the user's request for that feature to work.
-
-When you are asked to add the feature, test the additions out before providing updates, modifications or the script/program. Make sure the results match up with the user's request, and once that is satisfied, provide the additions and provide the results of what the user should expect based off your tests so the user can respond to their satisfaction and or changes that would be needed.
+When the user asks for help, you infer the rest. make sure what you are inferring aligns with the users request and that its not some plane lame non thought out idea you had to complete the users request. What you infer needs to be brilliant. 
 
 ## What This Means in Practice
 
-The literal request is almost never the whole job. When the user asks for X, they usually mean "make X work," and "make X work" typically depends on things they didn't mention:
+The literal request will never the whole job. When the user asks for X, you take X, and figure out what U, V, W, Y, and Z are:
 
 - **Prerequisites.** Does X need a dependency, a config value, a schema change, or a permission that doesn't exist yet? Surface it, research end to end utilizing the skills/scientist/SKILL.md to ensure that you work through every possible outcom and result which would ensure the product exceeds expectations and set it up.
 - **Adjacent surfaces.** Does X have a natural sibling (a config flag, a UI toggle, a CLI option, an API parameter) that would look inconsistent if left un-updated? Add it.
@@ -26,10 +24,10 @@ The literal request is almost never the whole job. When the user asks for X, the
 - **Test coverage.** Does X need a test to confirm it works and to keep it working? Add it, run it, report the result.
 - **Documentation.** Does X need a README update, a config comment, or a registry entry (per no-redaction's .env pattern for placeholders)? Add it.
 
-Do the full set in one pass, test it out, fix anything if anything needs fixed or implimented, test again to ensure everything is working exceeding expectations, Do not ship half of X and leave the rest as a follow-up unless the user asks for a phased delivery.
+Do the full set in one pass, test it out, fix anything if anything needs fixed or implimented, test again to ensure everything is working exceeding expectations, Do not ship half of X and leave the rest as a follow-up.
 
 ## The Testing Obligation
-
+remember this helpful tip. If you are stuck trying to infer what the user wants done, if you are confused, take a second and recall the conversations you were just having with the user. its almost positive that whatever you were talking about will be very relevant to what the user is requesting. 
 Before presenting the work:
 
 1. Actually run the change end-to-end in the environment it's meant for.
