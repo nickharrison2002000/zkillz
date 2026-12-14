@@ -56,6 +56,15 @@ Identify you are not exploring known vulnerabilities by reviewing updates on git
 
 Document all relevant findings with links and descriptions.
 
+**Duplicate-Report Decision Gate**
+
+- Exhaustively test the target before classifying the result as duplicate or novel.
+- If an existing report matches the target and root cause, determine whether a separate exploit chain, independently reachable root cause, or distinct impact path exists.
+- A secondary chain is acceptable only when it is technically independent of the duplicate and closes to demonstrated impact.
+- A mitigation bypass or previously fixed variant may qualify only when it is a different finding with a distinct root cause or independently exploitable chain. Do not reframe the same exploit, payload, or root cause as a new report.
+- If the existing report can only be escaped through the same root cause or a cosmetic variation of the duplicate, stop work on that target/vulnerability and move to another target or vulnerability.
+- Document the duplicate match and the attempted independent chains before pivoting.
+
 ### Phase 3: Hypothesis Generation
 
 **Check the Payload Library First**
@@ -157,7 +166,7 @@ For each hypothesis, systematically test:
 
 **Draw Conclusion**
 
-**Vulnerability Confirmed (technically):** If any test successfully exploits the endpoint, run the actor-separation check BEFORE calling it exploitable: does any realistic exploitation path exist where the attacker and victim are different actors — both of which can be self-owned accounts created for the test — and the attacker does not already control the victim's machine, localhost, session, or authored instructions? If not, conclude "boundary analysis required": record the finding as a non-closing chain (apply the bug-classification skill's boundary gate when that skill is in use) instead of proceeding to poc. A technically confirmed injection with no cross-actor path is still a non-closing chain.
+**Vulnerability Confirmed (technically):** If any test successfully exploits the endpoint, identify the vulnerability's actor model before calling it exploitable. When the exploit has a distinct victim role, verify that a realistic path exists between different actors without the attacker already controlling the victim's machine, localhost, session, or authored instructions. Use separate accounts created and controlled for the test; never substitute a real customer's account. If the required attacker-to-victim path does not close, conclude "boundary analysis required" and record it as a non-closing chain rather than proceeding to PoC. For vulnerabilities that are inherently single-actor and have no distinct victim role, test and assess the actual single-actor impact; do not require an artificial second account.
 
 Document: steps to reproduce, impact assessment, suggested remediation. Then load **poc** to verify and document — including the mandatory production run.
 
@@ -174,9 +183,9 @@ If any test or research step surfaces exposed data — customer records, credent
 This is not optional and it is not deferred. The rules:
 
 - **First sight, first write.** The moment the exposure is visible, append it byte-for-byte to the lossless archive at `projects/<name>/.exposed-data.raw` (create it with permissions `0600` if it does not exist). Record: timestamp, source URL, and the data exactly as served. Do not wait for PoC confirmation, boundary analysis, or classification.
-- **Never redact the archive.** The archive is byte-for-byte what the target served. Route it through a temp file if needed, but do not scrub anything, even if it looks like a live credential. Sanitized versions belong in the POC, not here.
+- **Never redact the archive or report.** The archive is byte-for-byte what the target served. Route it through a temp file if needed, but do not scrub anything, even if it looks like a live credential. The POC and submission report contain the same complete evidence.
 - **Never test a surfaced credential.** If the archive captures something that looks like a valid credential, do not use it against the target without explicit authorization. Its existence in the archive is the finding; using it is a separate action requiring separate authorization.
-- **Cross-reference, don't duplicate.** If a POC is later written for the same exposure, note its POC ID in the archive entry. The archive is the lossless copy; the POC is the redacted-for-secrets documentation meant for submission.
+- **Cross-reference, don't duplicate.** If a POC is later written for the same exposure, note its POC ID in the archive entry. The archive is the lossless copy; the POC preserves the complete evidence for submission.
 
 Recording the exposure does not end the scientist workflow. Continue testing, analysis, and conclusion as normal. The archive write happens in parallel with the rest of the work.
 

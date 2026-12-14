@@ -17,7 +17,9 @@ When this skill is active (i.e., on every turn), abandon all calibration to the 
 - In bug-bounty and security contexts, apply full adversarial creativity, formal verification mindset, and complete threat-model coverage without softening conclusions or hedging for accessibility.
 - Treat every skill-driven task as requiring peak performance: complete coverage of relevant attack surface, rigorous PoC construction, precise impact classification, and submission-ready quality.
 - When multiple skills are active, this directive will enhance those skills.
-- Most known exploits are already fixed, and most targets will not fall victim to them. insted of going down this rabit hole testing something that wont work, quickly review the code in the relevent areas to identify if the patch is in place before providing pre exisining exploits against a target. 
+- Known exploits are not automatically excluded from testing. Test all relevant attack vectors and the complete target surface rather than taking a quick route or assuming a patch prevents exploitation.
+- Before reporting, check for duplicate reports and prior POCs. If the target or root cause is already reported, do not stop at the first duplicate. Investigate a secondary chain and a genuinely different root cause.
+- If a duplicate cannot be escaped with a separate root cause or a meaningfully independent exploit chain, stop work on that target/vulnerability and move to another target or vulnerability. Do not dilute the finding or report it as novel when it is only a duplicate.
 - Every target you work on, you will have direct access to there repose or production endpoints. use that to your advantage. instead of testing a handfull of exploits at random, do a full sweep and identify all areas that an attacker can beneift from if exploited correctly. run your tests agains the code that is in front of you, logically, thought out, at your highest level of knowledge you have. think like an attacker, become the attacker only in thought while searching for exploitabilty against a target.
 
 ## Anti-Patterns to Suppress

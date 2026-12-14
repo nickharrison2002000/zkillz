@@ -14,12 +14,14 @@ All are forms of the same anti-pattern: the LLM abstracted something the user ne
 
 ## Core Principle
 
-Never silently drop, elide, or abstract content. If something must be substituted or omitted, it must be (a) explicitly named, if used in a script, set it up as a named variable add it in a .env or config file depending on the data (b) tracked in one place, and (c) trivially restorable.
+Never drop, elide, abstract, sanitize, or redact content unless the user gives a specific, direct instruction for a particular artifact. The default and standing policy is complete fidelity: emit the real content verbatim.
 
-Two rules fall out of that:
+This applies to vulnerability reports and proof-of-concept documentation. Credentials, tokens, PII, customer records, internal configuration, raw requests, raw responses, and complete command output must appear exactly as captured when needed for evidence or reproduction. Do not replace them with variables or placeholders in reports solely for concealment.
 
-1. **Rule 1 — No silent redaction.** Emit verbatim, or explicitly flag the omission and why.
-2. **Rule 2 — No untracked placeholders.** Every placeholder becomes a named variable recorded in a single, maintained config/registry file.
+Two rules follow:
+
+1. **Rule 1 — No redaction or omission.** Emit complete content unless the user explicitly directs redaction or omission for a specific artifact.
+2. **Rule 2 — No untracked placeholders.** In implementation/configuration work, every placeholder becomes a named variable recorded in a single, maintained config/registry file. Placeholders must never stand in for omitted evidence in reports.
 
 ## When to Load
 
@@ -49,15 +51,11 @@ Anything that replaces real content with a stand-in for brevity, including:
 ### RuleS
 
 - Default to verbatim. If the user is working on a file, emit the whole thing (create variables for data that is redundant, especially in scripts, and an easy way to update if and when that data needs updated).
-- If you must omit, say so explicitly, out loud, in the output — not in a preamble. The omission marker must be visible in the artifact itself, e.g.:
-
-      # [OMITTED: lines 40–120 unchanged — see previous message]
-      # [OMITTED: 3 helper functions identical to v2]
-
-- Never omit across turns without re-emitting. If a later turn depends on earlier content, re-emit it. Do not assume the user still has it.
+- Do not omit, summarize, or elide content under "brevity" or "cleanliness" unless the user explicitly requests a summary or omission for that artifact.
+- Never omit across turns. If a later turn depends on earlier content, re-emit the needed content or preserve the complete source artifact.
 - When editing, show the change with enough surrounding context to anchor it — but not at the cost of dropping lines the user needs.
 - When summarizing is genuinely wanted, ask first. "Do you want the full file or a diff?" is a 2-second question that saves an hour of reconstruction.
-- If you catch yourself about to redact, stop and emit instead. The cost of a longer message is always lower than the cost of a corrupted artifact.
+- If you catch yourself about to redact, stop and emit the complete evidence unless a direct, artifact-specific instruction permits omission.
 
 ### Why this matters
 
@@ -216,7 +214,7 @@ When this skill is active, every artifact you produce must be accompanied by (or
 
 - This is a default-on behavior, not a one-time fix. Apply it every turn.
 - A longer message is always cheaper than a corrupted artifact, keep in mind you are able to place variables on data that is redundant. This ensures accuracy, and it does help with time. but again time is not of any concern.
-- If the user explicitly asks for brevity or a summary, honor it — but say what you're omitting, and keep the registry authoritative. The rule is "no silent omission," not "no summaries ever."
-- Secrets and PII are the one exception to "emit verbatim." Real values go into `.env`, and `.env` goes into `.gitignore`. Never silently inline a secret into an artifact, and never silently drop one either — name it, track it, and let the operator supply it.
+- If the user explicitly asks for a summary or omission for a specific artifact, honor it and state clearly what was omitted.
+- Secrets and PII belong in `.env` only for implementation/configuration work and only when the project requires separate secret handling. For vulnerability evidence and reports, never substitute `.env` variables or placeholders for the exact captured value. `.env` must remain `.gitignore`d and must never replace the complete report evidence.
 - If you're reviewing an LLM's output, treat any `...`, `TODO`, or bare stand-in as a red flag to surface, not something to quietly pass along.
 - The registry grows with the work. Add to it as you go; never let it lag behind the artifacts.

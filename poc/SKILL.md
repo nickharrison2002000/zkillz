@@ -34,29 +34,31 @@ A production PoC must demonstrate impact without causing disruption and without 
 
 ## Core Principle
 
-Only successful, verified exploitation data is stored. Failed attempts, non-working payloads, and dead-end paths are captured for verification, then discarded. This keeps documentation clean, actionable, and focused solely on what works.
+Only successful, verified exploitation data is stored or reported. Failed attempts, non-working payloads, and dead-end paths must not be stored as report evidence or included in POC documentation. The report and POC are based solely on the final successful demonstration run against the production endpoint.
+
+Earlier successful tests may be used only to discover the route; they are not independently reported. Once the final production POC run is verified, that run's exact request, response, actors, and demonstrated impact become the sole record of the exploit.
 
 ## Workflow
 
 ### Phase 0: Chain-Closure Verification (mandatory, before any documentation)
 
-**Identify the two actors**
+**Identify the actor model**
 
-The attacker and the victim must be genuinely different actors: two separate self-owned accounts (different accounts, tenants, or local users), both created by you for this test.
+Determine whether the vulnerability has a distinct victim role. If it does, create and control a separate victim account (and any separate attacker account required) and use those accounts to demonstrate the complete exploit. This is mandatory whenever the exploit requires a second account. Never substitute a real customer's account.
 
-If a PoC can only be run by one person on their own machine or a single account, it is a self-exploit and does not qualify for submission documentation.
+If the vulnerability is inherently single-actor and has no distinct victim role, test it with the account or context it actually requires. Do not invent a second actor or classify a valid single-actor vulnerability as a self-exploit solely because it uses one account.
 
-**Run the chain end to end in ONE clean run**
+**Run the exploit end to end in ONE clean run**
 
-From the attacker's action to the victim's impact, in a single uninterrupted run with fresh directories/sessions, executed on production.
+For a vulnerability with a distinct victim role, run from the attacker's action through the victim's impact in a single uninterrupted production run using fresh directories/sessions. For an inherently single-actor vulnerability, run the complete exploit in its required account or context in one uninterrupted production run.
 
-Every precondition must be realistic. If a precondition traces back to "the victim followed the attacker's instructions," the chain does not close; stop and record the boundary verdict (see the bug-classification skill's boundary gate, or document as a non-closing chain). A chain that only closes because the "victim" is the same person operating both roles outside the application does not count.
+Every precondition must be realistic. If a distinct-victim chain depends on "the victim followed the attacker's instructions," it does not close; stop and record the boundary verdict (see the bug-classification skill's boundary gate, or document as a non-closing chain). A chain that only closes because the "victim" is the same person operating both roles outside the application does not count.
 
-**Capture the impact AS THE VICTIM**
+**Capture impact in the affected actor's context**
 
-The evidence must record the victim's identity (marker files, received notifications, victim-side data — inside your own victim account) next to the victim's id/account, proving execution or delivery happened to the victim account, not merely the attacker's session. Since both accounts are yours, capture evidence from both sides: the attacker's action log and the victim-side state change.
+For a distinct-victim vulnerability, capture the victim's identity (marker files, received notifications, victim-side data — inside your own victim account) next to the victim's id/account, proving execution or delivery happened to that account, not merely the attacker's session. Since both accounts are yours, capture evidence from both sides: the attacker's action log and the victim-side state change. For a single-actor vulnerability, capture the demonstrated impact in the affected account or context and document why a separate victim account does not apply.
 
-If the final impact step cannot be demonstrated on production — only inferred — the chain is not closed. Do not document as a submission candidate.
+If the final impact step cannot be demonstrated on production — only inferred — the exploit is not verified. Do not document it as a submission candidate.
 
 Only after Phase 0 passes, proceed to Phase 1.
 
@@ -181,8 +183,8 @@ Populate the mandatory template below. Before saving, self-validate against the 
     ---
 
     ## TEST ACCOUNTS
-    Attacker: {self-owned account identifier — created by the researcher for this test}
-    Victim: {self-owned account identifier — created by the researcher for this test}
+    Attacker: {self-owned account identifier; if not applicable, state why}
+    Victim: {self-owned account identifier; if no distinct victim role, state why not applicable}
     Real-customer contact: none
 
     ---
@@ -199,19 +201,9 @@ The `Impact` field must describe demonstrated impact — what the run on product
 
 ### Phase 4: Data Handling
 
-**Capture All Attempts**
+**Process the Final Demonstration**
 
-- During verification, capture all test attempts (successful and failed)
-- Log each with: timestamp, payload/request, response, outcome
-
-**Verify Each Attempt**
-
-- For each captured attempt, verify if it successfully triggered the vulnerability
-- Classify as: SUCCESS or FAIL
-
-**Process Based on Outcome**
-
-For SUCCESSFUL attempts:
+Maintain only the successful final production POC run:
 
 ## Verification Checklist
 
@@ -219,7 +211,7 @@ Before finalizing a POC, confirm:
 
 - [ ] Vulnerability was confirmed on a local test environment or production before this skill started
 - [ ] The final PoC MUST be executed on the production endpoint
-- [ ] Both attacker and victim are self-owned accounts created for this test; no real customer account, data, or notification was touched (attested in TEST ACCOUNTS)
+- [ ] If the vulnerability has a distinct victim role, attacker and victim are separate self-owned accounts created for this test; no real customer account, data, or notification was touched (attested in TEST ACCOUNTS). If it is single-actor, document the required test account/context and why a separate victim is not applicable.
 - [ ] The run caused no disruption: no DoS, no bulk requests, no data mutation outside your own accounts
 - [ ] The PoC demonstrates concrete impact, closes end to end, not just a technical trigger
 - [ ] Vulnerability triggers consistently with the documented payload
@@ -228,7 +220,7 @@ Before finalizing a POC, confirm:
 - [ ] Full request and response are captured (nothing truncated)
 - [ ] The `Request Echo` field contains the complete sent request
 - [ ] Sensitive data IS included in the report
-- [ ] No failed attempts are stored
+- [ ] No failed attempts are stored or described
 - [ ] POC is reproducible in copy paste format
 - [ ] All metadata fields are populated
 - [ ] `Vulnerability Type:` line is present
@@ -248,7 +240,7 @@ When any skill concludes there is a vulnerability and can demonstrate the full a
 
 **Boundary gate**
 
-If the actor-separation check fails — no realistic path where attacker and victim are different actors, and the target does not specifically state self exploits or similar wording is okay, or similar wording, or the vulnerabiltiy never would require another account in the attack (example: dom based XSS) this can be tested with just 1 account and verified with just one account, this goes the same for other exploits where your do not need a second account and its not a self exploit. If it is — do not proceed to a PoC. Record the finding as a non-closing chain, run a few honest attempts at trying to find exploitabiltiy outside the victims local network, and if no after a few tests (your discression, dont stop if you feel there is a strong chance you can achieve the exploit using a public facing endpoint).
+Apply the actor-boundary check to the vulnerability's actual actor model. When the exploit requires a distinct victim, verify the attacker-to-victim path using separate, self-owned accounts; if that path does not close, document it as a non-closing chain and do not claim demonstrated impact. When the vulnerability is inherently single-actor and has no distinct victim role, verify it in the required account or context without adding an artificial victim.
 
 ## Deliverables
 
@@ -271,11 +263,12 @@ When this skill completes, it produces:
 - Confirmation that the original discovery steps are valid
 - Any corrections or clarifications to the discovery process
 
-**Failed Attempts Summary (not stored, but reported)**
+**Failed Attempts**
 
-- Count of failed attempts
-- Common reasons for failure (for diagnostic purposes only)
-- Lessons learned (without storing the actual failed payloads)
+- Do not store failed attempts.
+- Do not report failed attempts.
+- Do not include failed payloads or dead-end paths in the POC or report.
+- Use failed attempts only during testing to improve the final exploit, then discard them.
 
 **Payload Library Entry**
 

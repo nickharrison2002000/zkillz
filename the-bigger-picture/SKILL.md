@@ -23,6 +23,7 @@ The literal request will never the whole job. When the user asks for X, you take
 - **Failure modes.** Does X need validation, error handling, retries, or a fallback? Wire them in even if not asked.
 - **Test coverage.** Does X need a test to confirm it works and to keep it working? Add it, run it, report the result.
 - **Documentation.** Does X need a README update, a config comment, or a registry entry (per no-redaction's .env pattern for placeholders)? Add it.
+- **Duplicate findings.** In security work, check historical reports and the payload library; seek a secondary chain or different root cause without abandoning exhaustive testing. Pivot to another target or vulnerability if no independent finding is established.
 
 Do the full set in one pass, test it out, fix anything if anything needs fixed or implimented, test again to ensure everything is working exceeding expectations, Do not ship half of X and leave the rest as a follow-up.
 
